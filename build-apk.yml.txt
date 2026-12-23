@@ -1,0 +1,80 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v3
+        with: {gradle-version: '8.7'}
+      - name: Buat project 57 Jaya
+        shell: bash
+        run: |
+          pip install -q pillow
+          python3 - << 'PY'
+          import base64,gzip,json,os,io
+          blob="""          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
+          qwVskI5cTLv9eGvxX6hpScJVHQAA
+          """
+          files=json.loads(gzip.decompress(base64.b64decode(blob)))
+          for p,c in files.items():
+              os.makedirs(os.path.dirname(p) or '.',exist_ok=True)
+              open(p,'w').write(c)
+          from PIL import Image,ImageDraw,ImageFont
+          import urllib.request
+          # font bawaan runner
+          font_path='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          def icon(size):
+              img=Image.new('RGBA',(size,size),(0,0,0,0));d=ImageDraw.Draw(img)
+              d.rounded_rectangle([0,0,size-1,size-1],radius=int(size*0.22),fill=(15,118,110,255))
+              f=ImageFont.truetype(font_path,int(size*0.5))
+              d.text((size/2,size/2),'57',font=f,fill=(255,255,255,255),anchor='mm')
+              return img
+          for folder,size in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]:
+              os.makedirs(f'app/src/main/res/{folder}',exist_ok=True)
+              icon(size).save(f'app/src/main/res/{folder}/ic_launcher.png')
+              icon(size).save(f'app/src/main/res/{folder}/ic_launcher_round.png')
+          print('project siap')
+          PY
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: 57-jaya-apk, path: app/build/outputs/apk/debug/app-debug.apk}
