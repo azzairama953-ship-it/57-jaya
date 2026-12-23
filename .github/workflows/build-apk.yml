@@ -1,4 +1,4 @@
-name: .github/workflows/build-apk.yml
+name: apk.yml
 on: [push, workflow_dispatch]
 jobs:
   build:
