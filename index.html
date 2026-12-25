@@ -1026,35 +1026,61 @@ el('notaFile').onchange=function(){
     +'<label style="font-size:12px;color:#678">Harga jual per pcs (kamu isi)</label>'
     +'<input class="nPrice" type="number" placeholder="Harga jual per pcs" value="'+(old?old.price:'')+'">'
     +'<input class="nCat" type="hidden" value="'+esc(x.cat||'Lainnya')+'">'
-    +'<button class="ghost nDel" style="padding:8px">Buang baris ini</button></div>'}).join('');
+    +'<button class="nSaveOne" style="padding:10px;margin-top:6px">💾 Simpan item ini</button>'
+    +'<button class="ghost nDel" style="padding:8px;margin-top:6px">Buang baris ini</button></div>'}).join('');
    el('notaSave').style.display='block';
-   [].slice.call(m.querySelectorAll('.nDel')).forEach(function(b){b.onclick=function(){b.parentNode.remove()}});
+   [].slice.call(m.querySelectorAll('.nDel')).forEach(function(b){b.onclick=function(){b.parentNode.remove();updateNotaStatus()}});
+   [].slice.call(m.querySelectorAll('.nSaveOne')).forEach(function(b){b.onclick=function(){saveOneNota(b.parentNode)}});
   }catch(e){el('notaStatus').textContent='Gagal baca nota: '+e.message+'. Coba foto lebih dekat dan terang ya.'}
  };
  img.src=URL.createObjectURL(f);
 };
-el('notaSave').onclick=function(){
- var rows=[].slice.call(m.querySelectorAll('.notaRow')),baru=0,update=0,kurang=[];
- rows.forEach(function(row){
-  function v(c){return row.querySelector(c).value}
-  var name=v('.nName').trim(),qty=+v('.nQty')||0,pcs=+v('.nPcs')||1,modal=+v('.nModal')||0,price=+v('.nPrice')||0;
-  if(!name||qty<=0)return;
-  if(price<=0){kurang.push(name);return}
-  var costPcs=Math.round(modal/pcs),addStock=qty*pcs,old=findProd(name);
-  if(old){norm(old);old.stock+=addStock;old.cost=costPcs;old.price=price;
-   if(+v('.nRentengIsi')>0)old.rentengIsi=+v('.nRentengIsi');
-   if(+v('.nKartonIsi')>0)old.kartonIsi=+v('.nKartonIsi');
-   if(!old.priceRenteng&&old.rentengIsi>0)old.priceRenteng=price*old.rentengIsi;
-   if(!old.priceKarton)old.priceKarton=(old.rentengIsi>0?old.priceRenteng*old.kartonIsi:price*old.kartonIsi);
-   update++}
-  else{var ri=+v('.nRentengIsi')||0,ki=+v('.nKartonIsi')||10;
-   products.push({name:name,price:price,cost:costPcs,stock:addStock,cat:v('.nCat')||'Lainnya',barcode:'',rentengIsi:ri,kartonIsi:ki,
-    priceRenteng:ri>0?price*ri:0,priceKarton:ri>0?price*ri*ki:price*ki,img:''});baru++}
- });
- if(kurang.length){alert('Harga jualnya belum diisi: '+kurang.join(', ')+'\nIsi dulu ya, yang lain belum saya simpan.');return}
+function updateNotaStatus(){
+ var rows=[].slice.call(m.querySelectorAll('.notaRow'));
+ var sisa=rows.filter(function(r){return !r.dataset.saved}).length;
+ var sudah=rows.length-sisa;
+ if(rows.length)el('notaStatus').textContent='Sudah tersimpan '+sudah+' item, sisa '+sisa+' item. Yang sudah hijau aman, stoknya sudah masuk.';
+ el('notaSave').style.display=sisa?'block':'none';
+ el('notaSave').textContent='Simpan Semua Sisa ('+sisa+' item)';
+}
+function saveOneNota(row,quiet){
+ if(row.dataset.saved)return 'saved';
+ function v(c){return row.querySelector(c).value}
+ var name=v('.nName').trim(),qty=+v('.nQty')||0,pcs=+v('.nPcs')||1,modal=+v('.nModal')||0,price=+v('.nPrice')||0;
+ if(!name||qty<=0){if(!quiet)alert('Nama dan jumlahnya isi dulu ya.');return 'invalid'}
+ if(price<=0){row.querySelector('.nPrice').focus();row.querySelector('.nPrice').style.border='2px solid #dc2626';
+  if(!quiet)alert('Harga jual per pcs untuk '+name+' belum diisi.');return 'noprice'}
+ row.querySelector('.nPrice').style.border='';
+ var costPcs=Math.round(modal/pcs),addStock=qty*pcs,old=findProd(name),isBaru=!old;
+ if(old){norm(old);old.stock+=addStock;old.cost=costPcs;old.price=price;
+  if(+v('.nRentengIsi')>0)old.rentengIsi=+v('.nRentengIsi');
+  if(+v('.nKartonIsi')>0)old.kartonIsi=+v('.nKartonIsi');
+  if(!old.priceRenteng&&old.rentengIsi>0)old.priceRenteng=price*old.rentengIsi;
+  if(!old.priceKarton)old.priceKarton=(old.rentengIsi>0?old.priceRenteng*old.kartonIsi:price*old.kartonIsi)}
+ else{var ri=+v('.nRentengIsi')||0,ki=+v('.nKartonIsi')||10;
+  products.push({name:name,price:price,cost:costPcs,stock:addStock,cat:v('.nCat')||'Lainnya',barcode:'',rentengIsi:ri,kartonIsi:ki,
+   priceRenteng:ri>0?price*ri:0,priceKarton:ri>0?price*ri*ki:price*ki,img:''})}
  save();if(window.render)render();renderProducts();
- m.style.display='none';el('notaList').innerHTML='';el('notaSave').style.display='none';
- toast('Nota masuk: '+baru+' barang baru, '+update+' barang stoknya nambah');
+ row.dataset.saved='1';
+ row.style.background='#ecfdf5';row.style.borderColor='#10b981';
+ [].slice.call(row.querySelectorAll('input,select')).forEach(function(x){x.disabled=true});
+ var b=row.querySelector('.nSaveOne');b.disabled=true;b.textContent='✅ Sudah tersimpan';
+ var d=row.querySelector('.nDel');if(d)d.style.display='none';
+ updateNotaStatus();
+ if(!quiet)toast(name+' tersimpan, stok nambah '+addStock+' pcs');
+ return isBaru?'baru':'update';
+}
+el('notaSave').onclick=function(){
+ var rows=[].slice.call(m.querySelectorAll('.notaRow')).filter(function(r){return !r.dataset.saved});
+ var baru=0,update=0,kurang=[];
+ rows.forEach(function(row){
+  var hasil=saveOneNota(row,true);
+  if(hasil=='baru')baru++;else if(hasil=='update')update++;
+  else if(hasil=='noprice')kurang.push(row.querySelector('.nName').value.trim());
+ });
+ updateNotaStatus();
+ if(kurang.length){alert('Yang ini belum kesimpan, harga jualnya belum diisi: '+kurang.join(', ')+'\nYang lain sudah saya simpan.');return}
+ if(baru+update)toast('Nota masuk: '+baru+' barang baru, '+update+' barang stoknya nambah');
 };
 })();
 </script>
