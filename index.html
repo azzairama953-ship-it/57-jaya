@@ -871,4 +871,14 @@ if(v){p.price=v;p.priceKarton=v*(p.kartonIsi||10);n++}});
 document.querySelectorAll('[data-st]').forEach(function(inp){products[+inp.dataset.st].stock=+inp.value||0});
 save();render();el('hargaRokokModal').style.display='none';toast(n+' harga rokok tersimpan')};
 })();
+</script><script>
+(function(){var btn=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.textContent.indexOf('Pulihkan Cadangan')>=0})[0];
+var box=document.querySelector('#settingsModal .box');
+if(btn&&box){btn.className='ghost';btn.style.cssText='margin-top:14px;color:#dc2626;border:1px solid #fecaca';
+btn.textContent='💾 Pulihkan Cadangan Data (hati-hati)';
+var note=document.createElement('div');note.className='small';note.textContent='Buat keadaan darurat saja. Data sekarang akan dicadangkan dulu sebelum diganti.';
+box.appendChild(note);box.appendChild(btn)}})();
+</script><script>
+[].slice.call(document.querySelectorAll('button')).forEach(function(b){
+if(b.textContent.indexOf('Tambah Rokok Sekaligus')>=0||b.textContent.indexOf('Isi Harga Rokok')>=0)b.remove()});
 </script></body></html>
