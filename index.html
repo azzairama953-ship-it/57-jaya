@@ -1231,7 +1231,7 @@ if(pay){
 (function(){
 var beliMode=/[?&]beli=1/.test(location.search);
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-var linkBeli=location.origin+location.pathname+'?beli=1';
+var linkBeli=(location.protocol=='http:'||location.protocol=='https:')?location.origin+location.pathname+'?beli=1':'https://azzairama953-ship-it.github.io/57-jaya/?beli=1';
 
 /* ---------- QR meja di Pengaturan ---------- */
 var box=document.querySelector('#settingsModal .box');
