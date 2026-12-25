@@ -808,4 +808,27 @@ products=x.data.products;trxx=x.data.trxx||[];window.debts=x.data.debts||[];
 save();render();if(window.renderDebts)renderDebts();
 alert('Data tanggal '+x.tgl+' sudah dipulihkan, '+x.n+' produk. Cek menu Produk ya.')};
 })();
+</script><script>
+(function(){
+var btn=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.textContent.indexOf('Pulihkan Cadangan')>=0})[0];
+if(!btn)return;
+btn.onclick=async function(){
+btn.textContent='⏳ Nyari cadangan...';
+var hasil=[];
+Object.keys(localStorage).filter(function(k){return k.indexOf('backup57_')==0}).sort().reverse().forEach(function(k){
+try{var data=JSON.parse(localStorage.getItem(k));hasil.push({tgl:k.replace('backup57_','')+' (di HP ini)',data:data,n:(data.products||[]).length})}catch(e){}});
+for(var i=0;i<8;i++){var d=new Date();d.setDate(d.getDate()-i);var tgl=d.toISOString().slice(0,10);
+try{var snap=await db.collection('toko').doc('backup-'+tgl).get();
+if(snap.exists){var data=snap.data();hasil.push({tgl:tgl+' (internet)',data:data,n:(data.products||[]).length})}}catch(e){}}
+btn.textContent='💾 Pulihkan Cadangan Data';
+if(!hasil.length){alert('Cadangan nggak ketemu sama sekali. Kabari saya ya.');return}
+var pilih=prompt('Cadangan yang ketemu:\n'+hasil.map(function(x,i){return (i+1)+'. '+x.tgl+' — '+x.n+' produk'}).join('\n')+'\n\nData sekarang: '+products.length+' produk.\nPilih nomor yang produknya paling banyak, atau Batal kalau ragu:','');
+if(!pilih)return;
+var x=hasil[(+pilih||0)-1];if(!x)return;
+if(!confirm('Pulihkan '+x.tgl+' ('+x.n+' produk)? Data sekarang dicadangkan dulu.'))return;
+localStorage.setItem('backup57_sebelum-pulih',JSON.stringify({products:products,trxx:trxx,debts:window.debts||[]}));
+products=x.data.products;trxx=x.data.trxx||[];window.debts=x.data.debts||[];
+save();render();if(window.renderDebts)renderDebts();
+alert('Sudah dipulihkan: '+x.n+' produk. Cek menu Produk ya.')};
+})();
 </script></body></html>
