@@ -881,4 +881,71 @@ box.appendChild(note);box.appendChild(btn)}})();
 </script><script>
 [].slice.call(document.querySelectorAll('button')).forEach(function(b){
 if(b.textContent.indexOf('Tambah Rokok Sekaligus')>=0||b.textContent.indexOf('Isi Harga Rokok')>=0)b.remove()});
-</script></body></html>
+</script>
+<style>
+body{background:#f7f9f9}
+header{background:#fff;color:#123;border-bottom:1px solid #e5eeee;box-shadow:none}
+header .logo{background:#fff;border:1px solid #d7e8e5;color:#0f766e}
+#settingsBtn{background:#fff!important;border:1px solid #d7e8e5;color:#0f766e}
+#menuProduk{display:flex!important;gap:10px;margin-bottom:12px}
+#menuProduk>button{width:auto!important;padding:14px 22px!important;border-radius:14px!important;font-size:16px!important}
+#menuProduk .btnKulakan{background:#fff!important;color:#0f766e!important;border:2px solid #0f766e!important}
+#menuProduk .btnLain{background:#fff!important;color:#567!important;border:1px solid #d7e8e5!important;padding:14px 18px!important}
+#prodSearch{border:1px solid #d7e8e5;border-radius:14px;padding:15px}
+#prodChips button{background:#fff;border:1px solid #d7e8e5;color:#345;border-radius:999px;padding:10px 16px}
+#prodChips button.on{background:#0f766e;color:#fff;border-color:#0f766e}
+#prodList{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){#prodList{grid-template-columns:1fr 1fr}}
+.pcard{background:#fff;border:1px solid #e3eeee;border-radius:18px;padding:16px;display:flex;gap:16px;align-items:center;position:relative}
+.pcard img,.pcard .pno{width:76px;height:76px;object-fit:contain;border-radius:12px;background:#f7f9f9;flex:none}
+.pcard .pno{display:grid;place-items:center;font-size:32px}
+.pcard .pinfo{flex:1;min-width:0}
+.pcard .pname{font-size:19px;font-weight:700;color:#123}
+.pcard .pprice{font-size:24px;font-weight:800;color:#0f766e;margin:3px 0}
+.pcard .pstock{display:inline-block;background:#e6f4f1;color:#0f766e;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.pcard .pstock.low{background:#fee2e2;color:#b91c1c}
+.pcard .pmeta{font-size:13px;color:#789;margin-top:6px}
+.pcard .pedit,.pcard .pdel{width:42px!important;height:42px;padding:0!important;border-radius:50%!important;background:#fff!important;border:1px solid #d7e8e5!important;color:#0f766e!important;font-size:18px;flex:none;align-self:flex-start}
+.pcard .pdel{color:#c4b5b5!important}
+.sheetBtns button{margin-top:10px;padding:16px;border-radius:14px;font-size:16px}
+</style>
+<script>
+(function(){
+var wrap=el('menuProduk'); if(!wrap)return;
+function find(t){return [].slice.call(wrap.querySelectorAll('button')).filter(function(b){return b.textContent.indexOf(t)>=0})[0]}
+var add=find('Tambah Produk'); if(add&&add.textContent.indexOf('Suara')<0)add.textContent='+ Tambah Produk';
+function sheet(id,title,items){
+ var m=document.createElement('div');m.className='modal';m.id=id;
+ m.innerHTML='<div class="box"><h3>'+title+'</h3><div class="sheetBtns"></div><button class="ghost" style="margin-top:12px">Tutup</button></div>';
+ document.body.appendChild(m);
+ var box=m.querySelector('.sheetBtns');
+ items.forEach(function(b){if(b){b.style.cssText='';b.className='ghost';box.appendChild(b);b.addEventListener('click',function(){m.style.display='none'})}});
+ m.querySelector('.box>button').onclick=function(){m.style.display='none'};
+ return m;
+}
+var kulSheet=sheet('kulakanSheet','🛒 Kulakan',[find('Belanja Kulakan'),find('Kulakan / Update Harga'),find('Daftar Kulakan Otomatis')]);
+var lainSheet=sheet('lainSheet','Lainnya',[find('Tambah Produk Pakai Suara'),find('Input Cepat'),find('Tambah Katalog')]);
+var bk=document.createElement('button');bk.className='btnKulakan';bk.textContent='🛒 Kulakan';
+bk.onclick=function(){kulSheet.style.display='block'};
+var bl=document.createElement('button');bl.className='btnLain';bl.textContent='⋯';
+bl.onclick=function(){lainSheet.style.display='block'};
+wrap.appendChild(bk);wrap.appendChild(bl);
+
+renderProducts=function(){
+ var q=(el('prodSearch').value||'').toLowerCase();
+ var cats=['Semua'];products.forEach(function(p){if(cats.indexOf(p.cat)<0)cats.push(p.cat)});
+ el('prodChips').innerHTML=cats.map(function(c){return '<button data-prodcat="'+c+'" class="'+(c==prodCat?'on':'')+'">'+c+'</button>'}).join('');
+ var list=products.map(function(p,i){return{p:p,i:i}}).filter(function(x){return(prodCat=='Semua'||x.p.cat==prodCat)&&(x.p.name.toLowerCase().indexOf(q)>=0||(x.p.barcode||'').indexOf(q)>=0)});
+ el('prodList').innerHTML=list.map(function(x){var p=norm(x.p);
+  var extra=(p.rentengIsi>0?' · Renteng '+rp(p.priceRenteng):'')+(p.priceKarton?' · Karton '+rp(p.priceKarton):'');
+  return '<div class="pcard">'+(p.img?'<img src="'+p.img+'">':'<div class="pno">🛒</div>')
+  +'<div class="pinfo"><div class="pname">'+p.name+'</div><div class="pprice">'+rp(p.price)+'</div>'
+  +'<span class="pstock'+(p.stock<=10?' low':'')+'">● Stok '+fmtStock(p)+'</span>'
+  +'<div class="pmeta">Modal '+rp(p.cost)+extra+' · '+p.cat+'</div></div>'
+  +'<button class="pedit" data-edit="'+x.i+'">✏️</button><button class="pdel" data-del="'+x.i+'">🗑</button></div>'}).join('')
+  ||'<div class="pcard">Tidak ketemu</div>';
+};
+renderProducts();
+})();
+</script>
+</body></html>
