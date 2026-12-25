@@ -665,7 +665,7 @@ if(scan)scan.style.display=(b.dataset.tab=='kasir')?'':'none'});
 <script>
 (function(){
 function hitung(mulai,sampai){var om=0,la=0,n=0;trxx.forEach(function(t){var d=new Date(t.date);if(d>=mulai&&(!sampai||d<sampai)){om+=t.total;n++;t.items.forEach(function(i){la+=(i.price-(i.cost||0))*i.qty})}});return{om:om,la:la,n:n}}
-function persen(now,before){if(!before)return '';var p=Math.round((now-before)/before*100);return '<div style="display:inline-block;background:'+(p>=0?'#dcfce7':'#fee2e2')+';color:'+(p>=0?'#15803d':'#b91c1c')+';border-radius:8px;padding:2px 8px;font-size:12px;margin-top:6px">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'% dari kemarin</div>'}
+function persen(now,before){if(!before||!now)return '';var p=Math.round((now-before)/before*100);return '<div style="display:inline-block;background:'+(p>=0?'#dcfce7':'#fee2e2')+';color:'+(p>=0?'#15803d':'#b91c1c')+';border-radius:8px;padding:2px 8px;font-size:12px;margin-top:6px">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'% dari kemarin</div>'}
 renderReport=function(){var now=new Date(),hari=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 var kemarin=new Date(hari);kemarin.setDate(kemarin.getDate()-1);
 var minggu=new Date(hari);minggu.setDate(minggu.getDate()-6);
@@ -695,4 +695,7 @@ el('report').innerHTML=
 +'<div class="stat"><h3>Riwayat Tutup Kasir</h3>'+((window.closings||[]).map(function(c){return '<div class="small" style="margin:6px 0">'+new Date(c.date).toLocaleString('id-ID')+'<br>Omzet '+rp(c.omzet)+' · Laba '+rp(c.laba)+' · Tunai '+rp(c.tunai)+' · Laci '+rp(c.laci)+' · <b>Selisih '+rp(c.selisih)+'</b></div>'}).join('')||'-')+'</div>'};
 renderReport();
 })();
+</script><script>
+document.addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(!b)return;
+['scanFab','cartFab'].forEach(function(id){var x=el(id);if(x)x.style.display=(b.dataset.tab=='kasir')?'':'none'})});
 </script></body></html>
