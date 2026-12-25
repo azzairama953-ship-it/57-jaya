@@ -121,7 +121,7 @@ body{padding-bottom:170px}
 <label class="small"><input type="checkbox" id="fTimbang" style="width:auto"> Barang timbangan kg (beras, telur, gula)</label><br><label class="small">1 renteng isi berapa pcs (isi 0 kalau tidak ada renteng)</label><input id="fRentengIsi" type="number" value="10">
 <input id="fPriceRenteng" type="text" inputmode="numeric" placeholder="Harga 1 renteng">
 <label class="small">1 karton isi berapa renteng (kalau tidak ada renteng: isi berapa pcs)</label><input id="fKartonIsi" type="number" value="10">
-<input id="fPriceKarton" type="text" inputmode="numeric" placeholder="Harga 1 karton"><input id="fCost" type="text" inputmode="numeric" placeholder="Harga modal"><label class="small">Stok (dihitung pcs)</label><input id="fStock" type="number" placeholder="Stok pcs"><input id="fCat" placeholder="Kategori"><div class="row"><button class="ghost" id="cancelForm">Batal</button><button id="saveForm">Simpan</button></div></div></div>
+<input id="fPriceKarton" type="text" inputmode="numeric" placeholder="Harga 1 karton"><input id="fCost" type="text" inputmode="numeric" placeholder="Harga modal"><label class="small">Stok (dihitung pcs)</label><input id="fStock" type="number" placeholder="Stok pcs"><label class="small">Kategori</label><select id="fCat"><option>Sembako</option><option>Beras & Tepung</option><option>Minyak & Gula</option><option>Rokok</option><option>Kopi & Teh</option><option>Minuman</option><option>Susu</option><option>Mie Instan</option><option>Bumbu Dapur</option><option>Snack & Biskuit</option><option>Permen</option><option>Sabun & Deterjen</option><option>Perawatan Diri</option><option>Obat & Kesehatan</option><option>Gas & Galon</option><option>Plastik & Kemasan</option><option>Alat Tulis</option><option>Mainan</option><option>Lainnya</option></select><div class="row"><button class="ghost" id="cancelForm">Batal</button><button id="saveForm">Simpan</button></div></div></div>
 <div id="receiptModal" class="modal"><div class="box"><pre id="receiptText"></pre><button id="waReceipt" style="background:#25d366;margin-bottom:8px">Kirim Struk ke WhatsApp</button><button id="closeReceipt">Transaksi Baru</button></div></div>
 <script>window.num=function(v){return parseFloat(String(v==null?"":v).replace(/\./g,"").replace(",","."))||0};</script><script>
 var DEF=[["Beras Premium 1kg",15000,13500,50,"Bahan Pokok"],["Beras Premium 5kg",72000,66000,20,"Bahan Pokok"],["Gula Pasir 1kg",18000,16500,40,"Bahan Pokok"],["Minyak Goreng 1L",19000,17500,36,"Bahan Pokok"],["Minyak Goreng 2L",37000,34500,18,"Bahan Pokok"],["Telur Ayam 1kg",28000,25500,25,"Bahan Pokok"],["Tepung Terigu 1kg",12000,10500,30,"Bahan Pokok"],["Mie Instan Goreng",3500,3000,120,"Mie & Instan"],["Mie Instan Kuah",3500,3000,120,"Mie & Instan"],["Kopi Sachet",2000,1500,100,"Minuman"],["Teh Celup Isi 25",7000,5500,40,"Minuman"],["Susu Kental Manis",13000,11500,30,"Minuman"],["Air Mineral 600ml",4000,3000,60,"Minuman"],["Garam Dapur",5000,3500,40,"Bumbu Dapur"],["Kecap Manis 275ml",12000,10000,30,"Bumbu Dapur"],["Saus Sambal",10000,8500,30,"Bumbu Dapur"],["Sabun Mandi",5000,4000,50,"Kebersihan"],["Deterjen Sachet",2000,1500,100,"Kebersihan"],["Shampoo Sachet",1000,700,100,"Kebersihan"],["Gas LPG 3kg",22000,20000,15,"Lainnya"]].map(function(a){return{name:a[0],price:a[1],cost:a[2],stock:a[3],cat:a[4]}});
@@ -698,4 +698,64 @@ renderReport();
 </script><script>
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(!b)return;
 ['scanFab','cartFab'].forEach(function(id){var x=el(id);if(x)x.style.display=(b.dataset.tab=='kasir')?'':'none'})});
+</script><div id="belanjaModal" style="display:none;position:fixed;inset:0;background:#0008;z-index:99;padding:12px"><div style="background:#fff;border-radius:20px;max-width:560px;margin:20px auto;padding:16px;max-height:90vh;overflow:auto">
+<b style="font-size:19px">🛒 Belanja Kulakan</b>
+<div class="row" style="margin-top:10px"><div style="flex:3"><input id="belanjaQ" placeholder="Cari barang yang diambil..."></div></div>
+<div id="belanjaHasil" style="max-height:180px;overflow:auto"></div>
+<button id="belanjaLow" class="ghost" style="margin-top:8px">+ Masukkan Stok Menipis</button>
+<div id="belanjaList" style="margin-top:10px"></div>
+<div style="background:#e6f4f1;border-radius:14px;padding:12px;margin-top:10px"><span class="small">Total belanja sementara</span><br><b id="belanjaTotal" style="font-size:24px;color:#0f766e">Rp0</b></div>
+<button id="belanjaSelesai" style="margin-top:10px">Selesai Kulakan, Stok Nambah</button>
+<button id="belanjaTutup" class="ghost" style="margin-top:8px">Tutup (daftar tetap kesimpan)</button></div></div>
+<script>
+(function(){
+/* hilangkan suara di kasir */
+[].slice.call(document.querySelectorAll('button')).forEach(function(b){if(b.textContent.trim()=='🎤 Suara')b.remove()});
+var items=[];try{items=JSON.parse(localStorage.getItem('belanja57')||'[]')}catch(e){}
+var btn=document.createElement('button');btn.textContent='🛒 Belanja Kulakan';btn.style.cssText='margin-top:8px;background:#f59e0b';
+var anchor=el('kulakanBtn');anchor.parentNode.insertBefore(btn,anchor);
+btn.onclick=function(){el('belanjaModal').style.display='block';tampil()};
+el('belanjaTutup').onclick=function(){el('belanjaModal').style.display='none'};
+function simpan(){localStorage.setItem('belanja57',JSON.stringify(items))}
+function convOf(p,sat){return sat=='renteng'?(p.rentengIsi||10):sat=='karton'?convKarton(p):1}
+function tambah(i){var p=norm(products[i]);var ada=items.filter(function(x){return x.i==i})[0];
+if(ada){ada.qty++}else items.push({i:i,qty:1,sat:'pcs',harga:p.cost||0,modalLama:p.cost||0});simpan();tampil()}
+el('belanjaQ').addEventListener('input',function(){var q=this.value.toLowerCase().trim();
+if(!q){el('belanjaHasil').innerHTML='';return}
+el('belanjaHasil').innerHTML=products.map(function(p,i){return{p:p,i:i}}).filter(function(x){return x.p.name.toLowerCase().indexOf(q)>=0}).slice(0,8)
+.map(function(x){return '<div class="row" style="margin:6px 0"><div style="flex:2">'+x.p.name+'<br><span class="small">modal '+rp(x.p.cost)+'/pcs · stok '+x.p.stock+'</span></div><button data-badd="'+x.i+'" style="flex:1">+ Ambil</button></div>'}).join('')||'<div class="small">Nggak ketemu</div>'});
+el('belanjaHasil').addEventListener('click',function(e){var b=e.target.closest('[data-badd]');if(b)tambah(+b.dataset.badd)});
+el('belanjaLow').onclick=function(){products.forEach(function(p,i){if(p.stock<=10&&!items.some(function(x){return x.i==i}))tambah(i)});tampil()};
+function tampil(){var total=0;
+el('belanjaList').innerHTML=items.length?items.map(function(x,n){var p=products[x.i];total+=x.qty*x.harga;
+return '<div style="border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin:8px 0"><div class="row"><b style="flex:2">'+p.name+'</b><button class="ghost" data-bdel="'+n+'">✕</button></div>'
++'<div class="row" style="margin-top:6px"><button class="ghost" data-bmin="'+n+'">-</button><b style="text-align:center;min-width:34px">'+x.qty+'</b><button class="ghost" data-bplus="'+n+'">+</button>'
++'<select data-bsat="'+n+'" style="flex:2"><option value="pcs"'+(x.sat=='pcs'?' selected':'')+'>pcs</option><option value="renteng"'+(x.sat=='renteng'?' selected':'')+'>renteng</option><option value="karton"'+(x.sat=='karton'?' selected':'')+'>karton/pres</option></select></div>'
++'<label class="small">Harga beli per '+x.sat+' (modal lama '+rp(x.modalLama*convOf(norm(p),x.sat))+')</label>'
++'<input data-bharga="'+n+'" type="text" inputmode="numeric" value="'+x.harga+'">'
++'<div class="small">Subtotal '+rp(x.qty*x.harga)+'</div></div>'}).join(''):'<div class="small">Belum ada barang. Cari di atas, tap + Ambil.</div>';
+el('belanjaTotal').textContent=rp(total)}
+el('belanjaList').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+if(d.bdel!==undefined)items.splice(+d.bdel,1);
+if(d.bplus!==undefined)items[+d.bplus].qty++;
+if(d.bmin!==undefined){items[+d.bmin].qty--;if(items[+d.bmin].qty<=0)items.splice(+d.bmin,1)}
+simpan();tampil()});
+el('belanjaList').addEventListener('change',function(e){var t=e.target;
+if(t.dataset.bsat!==undefined){var x=items[+t.dataset.bsat];var p=norm(products[x.i]);x.sat=t.value;x.harga=Math.round((x.modalLama||p.cost)*convOf(p,x.sat));simpan();tampil()}
+if(t.dataset.bharga!==undefined){items[+t.dataset.bharga].harga=num(t.value);simpan();tampil()}});
+el('belanjaSelesai').onclick=function(){if(!items.length){toast('Belum ada barang');return}
+var naik=items.filter(function(x){return x.harga/convOf(norm(products[x.i]),x.sat)>x.modalLama&&x.modalLama>0});
+var total=items.reduce(function(s,x){return s+x.qty*x.harga},0);
+if(!confirm('Selesai kulakan? Total '+rp(total)+', stok '+items.length+' barang akan nambah.'))return;
+var naikJual=naik.length&&confirm('Modal naik di: '+naik.map(function(x){return products[x.i].name}).join(', ')+'. Harga jual ikut dinaikkan sebanding?');
+items.forEach(function(x){var p=products[x.i],conv=convOf(norm(p),x.sat),modalBaru=x.harga/conv;
+p.stock+=x.qty*conv;
+if(naikJual&&modalBaru>x.modalLama&&x.modalLama>0)p.price=Math.round(p.price*modalBaru/x.modalLama/500)*500;
+p.cost=Math.round(modalBaru)});
+items=[];simpan();save();render();el('belanjaModal').style.display='none';toast('Kulakan selesai, stok sudah nambah')};
+})();
+</script><script>
+(function(){var s=el('fCat');if(!s)return;
+setTimeout(function(){var ada={};[].slice.call(s.options).forEach(function(o){ada[o.value]=1});
+products.forEach(function(p){if(p.cat&&!ada[p.cat]){var o=document.createElement('option');o.textContent=p.cat;s.appendChild(o);ada[p.cat]=1}})},3000)})();
 </script></body></html>
