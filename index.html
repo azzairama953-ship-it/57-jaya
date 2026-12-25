@@ -358,14 +358,31 @@ window._img=url;var p=el('fImgPrev');p.style.display='block';p.src=url;
 toast('AI lagi bikin foto, tunggu 10-20 detik...')});
 </script><script>
 window.scanMode='kasir';
-function startScan(mode){window.scanMode=mode;
+var bipCtx=null;
+function siapBip(){try{
+ if(!bipCtx)bipCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(bipCtx.state=='suspended')bipCtx.resume();
+}catch(e){}}
+function bunyiBip(freq,delay){try{siapBip();if(!bipCtx)return;
+ var t=bipCtx.currentTime+(delay||0);
+ var o=bipCtx.createOscillator(),g=bipCtx.createGain();
+ o.type='square';o.frequency.value=freq||2000;
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(0.25,t+0.01);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+ o.connect(g);g.connect(bipCtx.destination);
+ o.start(t);o.stop(t+0.15);
+}catch(e){}}
+function startScan(mode){window.scanMode=mode;siapBip();
  if(window.Android&&Android.scanBarcode){Android.scanBarcode()}
  else toast('Scanner hanya bisa di aplikasi APK, bukan di browser')}
 window.onNativeScan=function(code){if(!code)return;
- if(window.scanMode=='form'){el('fBarcode').value=code;toast('Barcode keisi: '+code);return}
+ if(window.scanMode=='form'){bunyiBip(2000);el('fBarcode').value=code;toast('Barcode keisi: '+code);return}
  var i=products.findIndex(function(p){return p.barcode&&p.barcode==code});
- if(i>=0){var b=document.querySelector('[data-add="'+i+'"]');if(b)b.click();else toast(products[i].name)}
- else{openForm();el('fBarcode').value=code;toast('Barang baru, isi nama sama harganya aja')}};
+ if(i>=0){bunyiBip(2000);if(navigator.vibrate)navigator.vibrate(50);
+  var b=document.querySelector('[data-add="'+i+'"]');if(b)b.click();else toast(products[i].name)}
+ else{bunyiBip(900);bunyiBip(900,0.18);if(navigator.vibrate)navigator.vibrate([60,60,60]);
+  openForm();el('fBarcode').value=code;toast('Barang baru, isi nama sama harganya aja')}};
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.id=='scanFormBtn')startScan('form')});
 </script><script>
 window.num=function(v){return parseFloat(String(v==null?'':v).replace(/\./g,'').replace(',','.'))||0};
