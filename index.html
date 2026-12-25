@@ -831,4 +831,44 @@ products=x.data.products;trxx=x.data.trxx||[];window.debts=x.data.debts||[];
 save();render();if(window.renderDebts)renderDebts();
 alert('Sudah dipulihkan: '+x.n+' produk. Cek menu Produk ya.')};
 })();
+</script><script>
+(function(){
+/* cadangan tiap perubahan, simpan 3 versi terakhir di HP */
+var oldSave2=save;
+save=function(){oldSave2();try{clearTimeout(window._bkT);window._bkT=setTimeout(function(){
+var versi=[];try{versi=JSON.parse(localStorage.getItem('versi57')||'[]')}catch(e){}
+versi.unshift({at:Date.now(),products:products,trxx:trxx,debts:window.debts||[]});
+localStorage.setItem('versi57',JSON.stringify(versi.slice(0,3)))},3000)}catch(e){}};
+/* tambah rokok sekaligus */
+var ROKOK=[['Apel 16',0],['Sukun 12',0],['Sukun 16',30000],['76 Kretek',0],['Gudang Garam Filter',0],['Gudang Garam Surya 12',0],['Gudang Garam Surya 16',0],['Djarum Super 12',0],['Djarum 76',0],['Djarum Coklat',0],['Sampoerna Mild 16',0],['Sampoerna Kretek',0],['Magnum Filter',0],['Magnum Mild',0],['LA Bold',0],['LA Ice',0],['Marlboro Merah',0],['Esse Change',0],['Juara Kretek',0],['Gajah Baru',0]];
+var btn=document.createElement('button');btn.textContent='🚬 Tambah Rokok Sekaligus';btn.style.cssText='background:#7c2d12';
+var wrap=el('menuProduk');if(wrap)wrap.appendChild(btn);
+btn.onclick=function(){var baru=ROKOK.filter(function(r){return !products.some(function(p){return p.name.toLowerCase()==r[0].toLowerCase()})});
+if(!baru.length){toast('Rokoknya sudah ada semua');return}
+if(!confirm('Tambahkan '+baru.length+' rokok sekaligus? Harga yang belum tahu saya kosongkan, tinggal kamu isi. Yang sudah ada nggak dobel.'))return;
+baru.forEach(function(r){products.push({name:r[0],price:r[1],cost:0,stock:0,cat:'Rokok',img:'',barcode:'',rentengIsi:0,priceRenteng:0,kartonIsi:10,priceKarton:r[1]*10})});
+save();render();toast(baru.length+' rokok ditambahkan, tinggal isi harga dan stoknya')};
+})();
+</script><div id="hargaRokokModal" style="display:none;position:fixed;inset:0;background:#0008;z-index:99;padding:12px"><div style="background:#fff;border-radius:20px;max-width:560px;margin:20px auto;padding:16px;max-height:90vh;overflow:auto">
+<b style="font-size:19px">🚬 Isi Harga Rokok</b><div class="small" style="margin:6px 0">Isi harga jual dan stoknya. Yang nggak kamu jual, kosongkan saja.</div>
+<div id="hargaRokokList"></div>
+<button id="hargaRokokSimpan" style="margin-top:10px">Simpan Semua</button>
+<button id="hargaRokokTutup" class="ghost" style="margin-top:8px">Tutup</button></div></div>
+<script>
+(function(){
+var btn=document.createElement('button');btn.textContent='🚬 Isi Harga Rokok';btn.style.cssText='background:#7c2d12';
+var wrap=el('menuProduk');if(wrap)wrap.appendChild(btn);
+btn.onclick=function(){var list=products.map(function(p,i){return{p:p,i:i}}).filter(function(x){return x.p.cat=='Rokok'});
+if(!list.length){toast('Belum ada rokok, tap Tambah Rokok Sekaligus dulu');return}
+el('hargaRokokList').innerHTML=list.map(function(x){return '<div style="border:1px solid #e5e7eb;border-radius:14px;padding:10px;margin:8px 0"><b>'+x.p.name+'</b>'
++'<div class="row" style="margin-top:6px"><div style="flex:2"><label class="small">Harga jual</label><input data-hr="'+x.i+'" type="text" inputmode="numeric" value="'+(x.p.price||'')+'" placeholder="0"></div>'
++'<div style="flex:1"><label class="small">Stok</label><input data-st="'+x.i+'" type="number" value="'+(x.p.stock||'')+'" placeholder="0"></div></div></div>'}).join('');
+el('hargaRokokModal').style.display='block'};
+el('hargaRokokTutup').onclick=function(){el('hargaRokokModal').style.display='none'};
+el('hargaRokokSimpan').onclick=function(){var n=0;
+document.querySelectorAll('[data-hr]').forEach(function(inp){var p=products[+inp.dataset.hr],v=num(inp.value);
+if(v){p.price=v;p.priceKarton=v*(p.kartonIsi||10);n++}});
+document.querySelectorAll('[data-st]').forEach(function(inp){products[+inp.dataset.st].stock=+inp.value||0});
+save();render();el('hargaRokokModal').style.display='none';toast(n+' harga rokok tersimpan')};
+})();
 </script></body></html>
