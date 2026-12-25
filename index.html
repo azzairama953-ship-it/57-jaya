@@ -1058,4 +1058,38 @@ el('notaSave').onclick=function(){
 };
 })();
 </script>
+
+<script>
+(function(){
+var pick=el('notaPick');if(!pick)return;
+pick.textContent='🖼 Pilih dari Galeri';
+var cam=document.createElement('button');cam.textContent='📷 Ambil Foto Langsung';cam.style.marginBottom='8px';
+pick.parentNode.insertBefore(cam,pick);
+var wrap=document.createElement('div');wrap.style.display='none';
+wrap.innerHTML='<video id="notaVideo" autoplay playsinline style="width:100%;border-radius:14px;background:#000"></video>'
++'<button id="notaSnap" style="margin-top:8px">📸 Jepret Nota</button>'
++'<button class="ghost" id="notaCamClose" style="margin-top:8px">Batal Kamera</button>';
+pick.parentNode.insertBefore(wrap,pick);
+var stream=null;
+function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}wrap.style.display='none'}
+cam.onclick=async function(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}}});
+  el('notaVideo').srcObject=stream;wrap.style.display='block';
+ }catch(e){el('notaStatus').textContent='Kamera nggak bisa dibuka: '+e.message+'. Pakai Pilih dari Galeri saja ya, foto dulu pakai aplikasi kamera.'}
+};
+el('notaCamClose').onclick=stop;
+el('notaSnap').onclick=function(){
+ var v=el('notaVideo'),c=document.createElement('canvas');
+ c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ stop();
+ c.toBlob(function(blob){
+  var file=new File([blob],'nota.jpg',{type:'image/jpeg'});
+  var dt=new DataTransfer();dt.items.add(file);
+  var input=el('notaFile');input.files=dt.files;
+  input.dispatchEvent(new Event('change'));
+ },'image/jpeg',0.9);
+};
+el('notaClose').addEventListener('click',stop);
+})();
+</script>
 </body></html>
