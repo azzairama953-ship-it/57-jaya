@@ -1069,14 +1069,18 @@ function saveOneNota(row,quiet){
   if(!quiet)alert('Harga jual per pcs untuk '+name+' belum diisi.');return 'noprice'}
  row.querySelector('.nPrice').style.border='';
  var costPcs=Math.round(modal/pcs),addStock=qty*pcs,old=findProd(name),isBaru=!old;
- if(old){norm(old);old.stock+=addStock;old.cost=costPcs;old.price=price;
+ if(old){norm(old);var modalLama=old.cost||0;old.stock+=addStock;old.cost=costPcs;old.price=price;
+  old.costHist=(old.costHist||[]);old.costHist.push({date:new Date().toISOString(),cost:costPcs,price:price});
+  if(old.costHist.length>20)old.costHist=old.costHist.slice(-20);
+  if(modalLama&&costPcs>modalLama){var saran=Math.ceil((price+(costPcs-modalLama))/100)*100;
+   setTimeout(function(){alert('⚠️ Modal '+name+' naik: '+rp(modalLama)+' → '+rp(costPcs)+' per pcs.\nHarga jualmu sekarang '+rp(price)+', untungnya tinggal '+rp(price-costPcs)+'.\nKalau mau untungnya balik seperti dulu, harga jualnya naikkan jadi sekitar '+rp(saran)+'.')},300)}
   if(+v('.nRentengIsi')>0)old.rentengIsi=+v('.nRentengIsi');
   if(+v('.nKartonIsi')>0)old.kartonIsi=+v('.nKartonIsi');
   if(!old.priceRenteng&&old.rentengIsi>0)old.priceRenteng=price*old.rentengIsi;
   if(!old.priceKarton)old.priceKarton=(old.rentengIsi>0?old.priceRenteng*old.kartonIsi:price*old.kartonIsi)}
  else{var ri=+v('.nRentengIsi')||0,ki=+v('.nKartonIsi')||10;
   products.push({name:name,price:price,cost:costPcs,stock:addStock,cat:v('.nCat')||'Lainnya',barcode:'',rentengIsi:ri,kartonIsi:ki,
-   priceRenteng:ri>0?price*ri:0,priceKarton:ri>0?price*ri*ki:price*ki,img:''})}
+   priceRenteng:ri>0?price*ri:0,priceKarton:ri>0?price*ri*ki:price*ki,img:'',costHist:[{date:new Date().toISOString(),cost:costPcs,price:price}]})}
  save();if(window.render)render();renderProducts();
  row.dataset.saved='1';
  row.style.background='#ecfdf5';row.style.borderColor='#10b981';
@@ -1440,6 +1444,129 @@ if(beliMode){
   }
  })();
 }
+})();
+</script>
+
+<script>
+(function(){
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+/* ===== Hutang: rincian barang, lunas langsung hilang ===== */
+var snapItems=null,snapName='';
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b.id!='payBtn')return;
+ if(el('methodEl').value!='Hutang/Bon'||!total)return;
+ snapName=window._debtName||'';
+ snapItems=Object.keys(cart).map(function(k){var c=cart[k];
+  return {name:products[c.i].name,label:c.label,qty:c.qty,price:c.price}});
+ var itemsSnap=snapItems,nameSnap=snapName,totalSnap=window._lastTotal||total;
+ setTimeout(function(){
+  var d=debts.filter(function(x){return x.name==nameSnap&&x.amount==totalSnap&&!x.items})[0];
+  if(d){d.items=itemsSnap;d.note='Belanja kasir';saveExtra();renderDebts()}
+ },800);
+},true);
+
+var payModal=document.createElement('div');payModal.className='modal';payModal.style.zIndex=66;
+payModal.innerHTML='<div class="box"><h3 id="hutangBayarTitle">Bayar Hutang</h3>'
++'<div id="hutangBayarRinci" class="small"></div>'
++'<label class="small">Jumlah bayar</label><input id="hutangBayarAmt" type="text" inputmode="numeric">'
++'<button id="hutangBayarOk">Simpan Pembayaran</button>'
++'<button class="ghost" id="hutangBayarCancel" style="margin-top:8px">Batal</button></div>';
+document.body.appendChild(payModal);
+var bayarNama='';
+el('hutangBayarCancel').onclick=function(){payModal.style.display='none'};
+el('hutangBayarOk').onclick=function(){
+ var amt=num(el('hutangBayarAmt').value)||0;if(!amt)return;
+ var sisaBayar=amt;
+ // bayar dari hutang paling lama dulu
+ var urut=debts.map(function(d,i){return{d:d,i:i}})
+  .filter(function(x){return x.d.name.toLowerCase()==bayarNama.toLowerCase()&&(x.d.amount-x.d.paid)>0})
+  .sort(function(a,b){return new Date(a.d.date)-new Date(b.d.date)});
+ urut.forEach(function(x){
+  if(sisaBayar<=0)return;
+  var kurang=x.d.amount-x.d.paid,masuk=Math.min(kurang,sisaBayar);
+  x.d.paid+=masuk;sisaBayar-=masuk;
+ });
+ // yang sudah lunas dibuang, namanya hilang dari daftar
+ debts=debts.filter(function(d){return (d.amount-d.paid)>0});
+ window.debts=debts;
+ saveExtra();renderDebts();payModal.style.display='none';
+ var masih=debts.some(function(d){return d.name.toLowerCase()==bayarNama.toLowerCase()});
+ toast(masih?'Pembayaran '+bayarNama+' dicatat':bayarNama+' LUNAS, namanya hilang dari daftar hutang');
+};
+
+window.renderDebts=function(){
+ debts=(window.debts||[]).filter(function(d){return (d.amount-d.paid)>0});
+ window.debts=debts;
+ var totalSisa=debts.reduce(function(s,d){return s+(d.amount-d.paid)},0);
+ el('debtTotal').textContent=rp(totalSisa);
+ var grup={};
+ debts.forEach(function(d){
+  var k=d.name.toLowerCase();
+  if(!grup[k])grup[k]={name:d.name,entries:[],sisa:0};
+  grup[k].entries.push(d);grup[k].sisa+=d.amount-d.paid;
+ });
+ var nama=Object.keys(grup);
+ el('debtList').innerHTML=nama.length?nama.map(function(k){
+  var g=grup[k];
+  return '<div class="item"><b style="font-size:19px">'+esc(g.name)+'</b> · '
+  +'<span style="color:#b91c1c;font-weight:700">sisa '+rp(g.sisa)+'</span>'
+  +g.entries.map(function(d){
+    var rinci=(d.items&&d.items.length)
+     ? d.items.map(function(i){return '• '+esc(i.name)+(i.label&&i.label!='pcs'?' ('+esc(i.label)+')':'')+' x'+i.qty+' = '+rp(i.qty*i.price)}).join('<br>')
+     : '• '+esc(d.note||'Hutang manual')+' = '+rp(d.amount);
+    return '<div style="border-top:1px dashed #ddd;margin-top:8px;padding-top:8px">'
+    +'<div class="small">'+new Date(d.date).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'</div>'
+    +'<div style="font-size:15px;line-height:1.5">'+rinci+'</div>'
+    +(d.paid?'<div class="small">Sudah dibayar sebagian '+rp(d.paid)+', sisa '+rp(d.amount-d.paid)+'</div>':'')
+    +'</div>';
+   }).join('')
+  +'<button class="ghost" data-bayarhutang="'+esc(g.name)+'" style="margin-top:10px">Bayar / Cicil</button></div>';
+ }).join(''):'<div class="item">Belum ada hutang. Semua lunas 🎉</div>';
+ [].slice.call(el('debtList').querySelectorAll('[data-bayarhutang]')).forEach(function(b){
+  b.onclick=function(){
+   bayarNama=b.dataset.bayarhutang;
+   var g=grup[bayarNama.toLowerCase()];
+   el('hutangBayarTitle').textContent='Bayar Hutang '+bayarNama;
+   el('hutangBayarRinci').innerHTML='Total sisa <b>'+rp(g.sisa)+'</b>. Kalau bayar lunas, namanya langsung hilang dari daftar.';
+   el('hutangBayarAmt').value=g.sisa.toLocaleString('id-ID');
+   payModal.style.display='block';
+  }});
+};
+renderDebts();
+
+/* ===== Cek modal naik / untung tipis ===== */
+var m=document.createElement('div');m.className='modal';m.style.zIndex=66;
+m.innerHTML='<div class="box" style="max-width:560px"><h3>⚠️ Modal Naik & Untung Tipis</h3>'
++'<div class="small">Dari riwayat foto nota kulakan. Barang yang modalnya naik atau untungnya tipis banget muncul di sini.</div>'
++'<div id="modalNaikList" style="margin-top:10px"></div>'
++'<button class="ghost" id="modalNaikClose" style="margin-top:10px">Tutup</button></div>';
+document.body.appendChild(m);
+el('modalNaikClose').onclick=function(){m.style.display='none'};
+function cekModalNaik(){
+ var rows=[];
+ products.forEach(function(p){
+  var hist=p.costHist||[],naik=null;
+  if(hist.length>=2&&hist[hist.length-1].cost>hist[hist.length-2].cost)
+   naik={dari:hist[hist.length-2].cost,ke:hist[hist.length-1].cost};
+  var untung=(p.price||0)-(p.cost||0);
+  var tipis=p.price>0&&p.cost>0&&untung<p.price*0.1;
+  if(naik||tipis)rows.push({p:p,naik:naik,untung:untung});
+ });
+ el('modalNaikList').innerHTML=rows.length?rows.map(function(r){
+  var saran=r.naik?Math.ceil((r.p.price+(r.naik.ke-r.naik.dari))/100)*100:null;
+  return '<div style="border:1px solid #fde68a;background:#fffbeb;border-radius:14px;padding:12px;margin-top:10px">'
+  +'<b>'+esc(r.p.name)+'</b>'
+  +(r.naik?'<div class="small" style="color:#b45309">Modal naik '+rp(r.naik.dari)+' → '+rp(r.naik.ke)+' per pcs</div>':'')
+  +'<div class="small">Harga jual '+rp(r.p.price)+' · modal '+rp(r.p.cost)+' · untung '+rp(r.untung)+' per pcs</div>'
+  +(saran?'<div class="small">Saran harga jual biar untung balik: <b>'+rp(saran)+'</b></div>':'')
+  +'</div>';
+ }).join(''):'<div class="small">Aman, belum ada modal yang naik tercatat. Riwayatnya ngumpul tiap kamu foto nota kulakan.</div>';
+ m.style.display='block';
+}
+var menu=el('menuProduk');
+if(menu){var btn=document.createElement('button');btn.className='ghost';btn.textContent='⚠️ Modal Naik';
+ btn.onclick=cekModalNaik;menu.appendChild(btn)}
 })();
 </script>
 </body></html>
