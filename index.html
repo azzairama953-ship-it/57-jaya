@@ -1667,9 +1667,9 @@ async function putihkan(){
   if(!lib){status('⏳ Menyiapkan AI hapus latar, pertama kali agak lama (download dulu)...');
    lib=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');}
   status('⏳ Lagi motong latarnya, tunggu sebentar...');
-  var kecil=await kecilkan(asli,1024);
+  var kecil=await kecilkan(asli,640);
   var blob=await keBlob(kecil);
-  var hasil=await lib.removeBackground(blob,{output:{format:'image/png',quality:0.9}});
+  var hasil=await lib.removeBackground(blob,{model:'small',output:{format:'image/png',quality:0.8}});
   var url=URL.createObjectURL(hasil);
   putih=await new Promise(function(res,rej){var img=new Image();
    img.onload=function(){
