@@ -11,7 +11,7 @@
  .card b{min-height:48px}
 }
 @media(min-width:1100px){.grid{grid-template-columns:repeat(5,1fr)}}
-.pimg{width:100%;height:110px;object-fit:cover;border-radius:10px;margin-bottom:8px;background:#e6f2f0}.pimg0{width:100%;height:110px;border-radius:10px;margin-bottom:8px;background:#e6f2f0;display:grid;place-items:center;font-size:44px}</style><style>
+.pimg{width:100%;height:150px;object-fit:contain;border-radius:10px;margin-bottom:8px;background:#e6f2f0}.pimg0{width:100%;height:150px;border-radius:10px;margin-bottom:8px;background:#e6f2f0;display:grid;place-items:center;font-size:44px}</style><style>
 body{background:#eef4f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#14302b}
 header{background:linear-gradient(135deg,#0f766e,#14b8a6);padding:18px 16px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px #0f766e44}
 .logo{border-radius:16px;box-shadow:0 4px 10px #0003;font-size:24px}
@@ -114,16 +114,16 @@ body{padding-bottom:170px}
 <nav><button class="on" data-tab="kasir">Kasir</button><button data-tab="produk">Produk</button><button data-tab="hutang">Hutang</button><button data-tab="laporan">Laporan</button><button data-tab="riwayat">Riwayat</button></nav>
 <div id="formModal" class="modal"><div class="box"><button id="closeFormX" class="ghost" style="position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px">✕</button><h3 id="formTitle">Produk</h3><input id="fName" placeholder="Nama produk">
 <label class="small">Foto produk</label><input id="fImg" type="file" accept="image/*" style="display:none">
-<div class="row"><button type="button" id="camImgBtn">📸 Foto Kamera</button><button type="button" id="galImgBtn" class="ghost">🖼 Galeri</button></div><img id="fImgPrev" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;display:none">
+<div class="row"><button type="button" id="camImgBtn">📸 Foto Kamera</button><button type="button" id="galImgBtn" class="ghost">🖼 Galeri</button></div><img id="fImgPrev" style="width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:10px;display:none">
 <div class="row"><div style="flex:3"><input id="fBarcode" placeholder="Barcode (boleh kosong)"></div><button type="button" id="scanFormBtn" style="flex:1">📷 Scan</button></div><input id="fPrice" type="text" inputmode="numeric" placeholder="Harga 1 pcs">
 <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px;margin:8px 0">
 <label class="small"><b>🎁 Harga promo ambil banyak (boleh kosong)</b><br>Contoh kopi mini: ambil 3 bayar Rp2.000</label>
 <div class="row"><div style="flex:1"><label class="small">Ambil berapa pcs</label><input id="fPromoQty" type="number" placeholder="3"></div>
 <div style="flex:2"><label class="small">Bayar berapa</label><input id="fPromoPrice" type="text" inputmode="numeric" placeholder="2.000"></div></div></div>
 <label class="small"><input type="checkbox" id="fTimbang" style="width:auto"> Barang timbangan kg (beras, telur, gula)</label><br><label class="small">1 pres/renteng isinya berapa bungkus/pcs? (isi 0 kalau barang ini tidak ada presnya)</label><input id="fRentengIsi" type="number" value="10">
-<input id="fPriceRenteng" type="text" inputmode="numeric" placeholder="Harga 1 renteng">
+<input id="fPriceRenteng" type="text" inputmode="numeric" placeholder="Harga jual 1 pres/renteng">
 <label class="small">1 karton isinya berapa pres/renteng? (kalau tidak ada pres: 1 karton isi berapa pcs)</label><input id="fKartonIsi" type="number" value="10">
-<input id="fPriceKarton" type="text" inputmode="numeric" placeholder="Harga 1 karton"><input id="fCost" type="text" inputmode="numeric" placeholder="Harga modal"><label class="small">Stok (dihitung pcs)</label><input id="fStock" type="number" placeholder="Stok pcs"><label class="small">Kategori</label><select id="fCat"><option>Sembako</option><option>Beras & Tepung</option><option>Minyak & Gula</option><option>Rokok</option><option>Kopi & Teh</option><option>Minuman</option><option>Susu</option><option>Mie Instan</option><option>Bumbu Dapur</option><option>Snack & Biskuit</option><option>Permen</option><option>Sabun & Deterjen</option><option>Perawatan Diri</option><option>Obat & Kesehatan</option><option>Gas & Galon</option><option>Plastik & Kemasan</option><option>Alat Tulis</option><option>Mainan</option><option>Lainnya</option></select><div class="row"><button class="ghost" id="cancelForm">Batal</button><button id="saveForm">Simpan</button></div></div></div>
+<input id="fPriceKarton" type="text" inputmode="numeric" placeholder="Harga jual 1 karton"><input id="fCost" type="text" inputmode="numeric" placeholder="Harga modal"><label class="small">Stok (dihitung pcs)</label><input id="fStock" type="number" placeholder="Stok pcs"><label class="small">Kategori</label><select id="fCat"><option>Sembako</option><option>Beras & Tepung</option><option>Minyak & Gula</option><option>Rokok</option><option>Kopi & Teh</option><option>Minuman</option><option>Susu</option><option>Mie Instan</option><option>Bumbu Dapur</option><option>Snack & Biskuit</option><option>Permen</option><option>Sabun & Deterjen</option><option>Perawatan Diri</option><option>Obat & Kesehatan</option><option>Gas & Galon</option><option>Plastik & Kemasan</option><option>Alat Tulis</option><option>Mainan</option><option>Lainnya</option></select><div class="row"><button class="ghost" id="cancelForm">Batal</button><button id="saveForm">Simpan</button></div></div></div>
 <div id="receiptModal" class="modal"><div class="box"><pre id="receiptText"></pre><button id="waReceipt" style="background:#25d366;margin-bottom:8px">Kirim Struk ke WhatsApp</button><button id="closeReceipt">Transaksi Baru</button></div></div>
 <script>window.num=function(v){return parseFloat(String(v==null?"":v).replace(/\./g,"").replace(",","."))||0};</script><script>
 var DEF=[["Beras Premium 1kg",15000,13500,50,"Bahan Pokok"],["Beras Premium 5kg",72000,66000,20,"Bahan Pokok"],["Gula Pasir 1kg",18000,16500,40,"Bahan Pokok"],["Minyak Goreng 1L",19000,17500,36,"Bahan Pokok"],["Minyak Goreng 2L",37000,34500,18,"Bahan Pokok"],["Telur Ayam 1kg",28000,25500,25,"Bahan Pokok"],["Tepung Terigu 1kg",12000,10500,30,"Bahan Pokok"],["Mie Instan Goreng",3500,3000,120,"Mie & Instan"],["Mie Instan Kuah",3500,3000,120,"Mie & Instan"],["Kopi Sachet",2000,1500,100,"Minuman"],["Teh Celup Isi 25",7000,5500,40,"Minuman"],["Susu Kental Manis",13000,11500,30,"Minuman"],["Air Mineral 600ml",4000,3000,60,"Minuman"],["Garam Dapur",5000,3500,40,"Bumbu Dapur"],["Kecap Manis 275ml",12000,10000,30,"Bumbu Dapur"],["Saus Sambal",10000,8500,30,"Bumbu Dapur"],["Sabun Mandi",5000,4000,50,"Kebersihan"],["Deterjen Sachet",2000,1500,100,"Kebersihan"],["Shampoo Sachet",1000,700,100,"Kebersihan"],["Gas LPG 3kg",22000,20000,15,"Lainnya"]].map(function(a){return{name:a[0],price:a[1],cost:a[2],stock:a[3],cat:a[4]}});
@@ -1716,6 +1716,56 @@ el('fImg').addEventListener('change',function(e){
 // foto dari kamera APK
 var lama=window.onNativePhoto;
 window.onNativePhoto=function(dataUrl){if(lama)lama(dataUrl);window._fotoBaru(dataUrl)};
+})();
+</script>
+
+<script>
+(function(){
+// betulin 76 Kretek & 76 Apel yang pres/kartonnya kebalik
+function betulin76(){
+ var ubah=0;
+ products.forEach(function(p){
+  if(!/76/.test(p.name||'')||p.cat!='Rokok')return;
+  var sebelum=JSON.stringify([p.rentengIsi,p.kartonIsi,p.priceRenteng,p.priceKarton]);
+  p.rentengIsi=10;
+  if(!p.priceRenteng&&p.priceKarton&&p.priceKarton<=p.price*15)p.priceRenteng=p.priceKarton;
+  if(!p.priceRenteng)p.priceRenteng=p.price*10;
+  if(!p.kartonIsi||p.kartonIsi<=10)p.kartonIsi=20;
+  if(!p.priceKarton||p.priceKarton<=p.priceRenteng)p.priceKarton=p.priceRenteng*p.kartonIsi;
+  if(JSON.stringify([p.rentengIsi,p.kartonIsi,p.priceRenteng,p.priceKarton])!=sebelum)ubah++;
+ });
+ if(ubah){save();if(window.render)render();toast('Harga pres & karton rokok 76 sudah dibetulin')}
+}
+setTimeout(betulin76,800);setTimeout(betulin76,3000);setTimeout(betulin76,7000);
+
+// tombol hitung otomatis di form produk
+var fk=el('fPriceKarton');if(!fk)return;
+var btn=document.createElement('button');btn.type='button';btn.className='ghost';
+btn.textContent='🧮 Hitungkan Harga Pres & Karton Otomatis';
+btn.style.margin='6px 0';
+var info=document.createElement('div');info.className='small';info.style.margin='4px 0 8px';
+fk.parentNode.insertBefore(btn,fk.nextSibling);
+fk.parentNode.insertBefore(info,btn.nextSibling);
+function hitung(isi){
+ var harga=num(el('fPrice').value)||0,ri=num(el('fRentengIsi').value)||0,ki=num(el('fKartonIsi').value)||0;
+ if(!harga){info.textContent='Isi harga 1 pcs/bungkus dulu, nanti pres dan kartonnya saya hitungkan.';return}
+ var pres=ri>0?harga*ri:0;
+ var karton=ri>0?pres*ki:harga*ki;
+ info.innerHTML='Hitungannya: 1 bungkus '+rp(harga)
+  +(ri>0?' · 1 pres isi '+ri+' = <b>'+rp(pres)+'</b>':' · tidak ada pres')
+  +' · 1 karton isi '+(ri>0?ki+' pres':ki+' pcs')+' = <b>'+rp(karton)+'</b>'
+  +'<br>Kalau harga pres/kartonmu beda (biasanya lebih murah sedikit), tap tombol di atas lalu ubah angkanya manual.';
+ if(isi){
+  if(ri>0)el('fPriceRenteng').value=pres;
+  el('fPriceKarton').value=karton;
+  toast('Harga pres & karton sudah dihitungkan');
+ }
+}
+btn.onclick=function(){hitung(true)};
+['fPrice','fRentengIsi','fKartonIsi'].forEach(function(id){
+ el(id).addEventListener('input',function(){hitung(false)})});
+var lamaOpen=window.openForm;
+setInterval(function(){if(el('formModal').style.display=='block')hitung(false)},1500);
 })();
 </script>
 </body></html>
