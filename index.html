@@ -118,6 +118,10 @@ body{padding-bottom:170px}
 <div id="imgResults" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
 <img id="fImgPrev" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;display:none">
 <div class="row"><div style="flex:3"><input id="fBarcode" placeholder="Barcode (boleh kosong)"></div><button type="button" id="scanFormBtn" style="flex:1">📷 Scan</button></div><input id="fPrice" type="text" inputmode="numeric" placeholder="Harga 1 pcs">
+<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px;margin:8px 0">
+<label class="small"><b>🎁 Harga promo ambil banyak (boleh kosong)</b><br>Contoh kopi mini: ambil 3 bayar Rp2.000</label>
+<div class="row"><div style="flex:1"><label class="small">Ambil berapa pcs</label><input id="fPromoQty" type="number" placeholder="3"></div>
+<div style="flex:2"><label class="small">Bayar berapa</label><input id="fPromoPrice" type="text" inputmode="numeric" placeholder="2.000"></div></div></div>
 <label class="small"><input type="checkbox" id="fTimbang" style="width:auto"> Barang timbangan kg (beras, telur, gula)</label><br><label class="small">1 renteng isi berapa pcs (isi 0 kalau tidak ada renteng)</label><input id="fRentengIsi" type="number" value="10">
 <input id="fPriceRenteng" type="text" inputmode="numeric" placeholder="Harga 1 renteng">
 <label class="small">1 karton isi berapa renteng (kalau tidak ada renteng: isi berapa pcs)</label><input id="fKartonIsi" type="number" value="10">
@@ -144,7 +148,10 @@ el('chips').innerHTML=cats.map(function(c){return '<button data-cat="'+c+'" clas
 var qv=el('q').value.toLowerCase();
 el('grid').innerHTML=products.map(function(p,i){return{p:p,i:i}}).filter(function(x){return(cat=='Semua'||x.p.cat==cat)&&(x.p.name.toLowerCase().indexOf(qv)>=0||(x.p.barcode||'').indexOf(qv)>=0)}).map(function(x){norm(x.p);return '<div class="card">'+(x.p.img?'<img class="pimg" src="'+x.p.img+'">':'<div class="pimg0">🛒</div>')+'<b>'+x.p.name+'</b><span class="price">'+rp(x.p.price)+'</span><div class="small">'+x.p.cat+' · Stok '+fmtStock(x.p)+'</div><div class="small">Renteng '+rp(x.p.priceRenteng)+' · Karton '+rp(x.p.priceKarton)+'</div><button data-add="'+x.i+'">+ Keranjang</button></div>'}).join('');
 renderCart();renderProducts();renderReport();renderHistory()}
-function renderCart(){var sub=0,n=0,rows='';Object.keys(cart).forEach(function(k){var c=cart[k],p=products[c.i];sub+=c.price*c.qty;n+=c.qty;rows+='<div class="row" style="margin:8px 0"><div style="flex:2">'+p.name+' ('+c.label+')<br><span class="small">'+rp(c.price)+'</span></div><button class="ghost" data-dec="'+k+'">-</button><b style="text-align:center">'+c.qty+'</b><button class="ghost" data-inc="'+k+'">+</button></div>'});
+function lineTotal(c,p){if(c.label=='pcs'&&p&&p.promoQty>1&&p.promoPrice>0){
+var bundle=Math.floor(c.qty/p.promoQty),sisa=c.qty%p.promoQty;
+return bundle*p.promoPrice+sisa*c.price}return c.price*c.qty}
+function renderCart(){var sub=0,n=0,rows='';Object.keys(cart).forEach(function(k){var c=cart[k],p=products[c.i];var lt=lineTotal(c,p);sub+=lt;n+=c.qty;rows+='<div class="row" style="margin:8px 0"><div style="flex:2">'+p.name+' ('+c.label+')<br><span class="small">'+rp(c.price)+'</span></div><button class="ghost" data-dec="'+k+'">-</button><b style="text-align:center">'+c.qty+'</b><button class="ghost" data-inc="'+k+'">+</button></div>'});
 el('cartList').innerHTML=rows||'Kosong, tap + Keranjang di produk';el('badge').textContent=n?'('+n+' item)':'';el('cartCount').textContent=n;total=sub*(1-(parseFloat(el('disc').value)||0)/100);el('totalEl').textContent='Total '+rp(total);el('cartFabTotal').textContent=rp(total)}
 function cartPcs(i){var s=0;Object.keys(cart).forEach(function(k){if(cart[k].i==i)s+=cart[k].qty*cart[k].conv});return s}
 function addUnit(i,label,conv,price){var q=window.unitQty||1;if(products[i].stock-cartPcs(i)<conv*q){toast('Stok tidak cukup');return}var k=i+'_'+label;if(cart[k])cart[k].qty+=q;else cart[k]={i:i,qty:q,label:label,conv:conv,price:price};renderCart();toast(q+'x '+products[i].name+' '+label+' masuk keranjang')}
@@ -155,7 +162,7 @@ var count={};trxx.forEach(function(t){t.items.forEach(function(i){count[i.name]=
 var best=Object.keys(count).sort(function(a,b){return count[b]-count[a]}).slice(0,5);
 el('report').innerHTML='<div class="stat">Omzet hari ini<b>'+rp(omzet)+'</b></div><div class="stat">Laba hari ini<b>'+rp(laba)+'</b></div><div class="stat">Transaksi hari ini<b>'+tt.length+'</b></div><div class="stat"><h3>Terlaris</h3>'+(best.map(function(k){return '<div>'+k+' · '+count[k]+'x</div>'}).join('')||'-')+'</div><div class="stat"><h3>Stok menipis</h3>'+(products.filter(function(p){return p.stock<=5}).map(function(p){return '<div>'+p.name+' · '+p.stock+'</div>'}).join('')||'Aman')+'</div>'}
 function renderHistory(){el('history').innerHTML=trxx.map(function(t){return '<div class="item"><b>'+rp(t.total)+'</b> · '+t.method+'<div class="small">'+new Date(t.date).toLocaleString('id-ID')+'</div><div class="small">'+t.items.map(function(i){return i.name+' x'+i.qty}).join(', ')+'</div></div>'}).join('')||'<div class="item">Belum ada transaksi</div>'}
-function openForm(i){edit=(typeof i=='number')?i:-1;var p=edit>=0?products[edit]:{name:'',price:'',cost:'',stock:'',cat:'Bahan Pokok'};el('fName').value=p.name;el('fPrice').value=p.price;el('fCost').value=p.cost;el('fStock').value=p.stock;el('fCat').value=p.cat;el('fBarcode').value=p.barcode||'';el('fTimbang').checked=!!p.timbang;window._img=p.img||'';el('fImgPrev').src=window._img;el('fImgPrev').style.display=window._img?'block':'none';norm(p);el('fRentengIsi').value=p.rentengIsi||10;el('fKartonIsi').value=p.kartonIsi||10;el('fPriceRenteng').value=p.priceRenteng||'';el('fPriceKarton').value=p.priceKarton||'';el('formTitle').textContent=edit>=0?'Edit Produk':'Tambah Produk';el('formModal').style.display='block'}
+function openForm(i){edit=(typeof i=='number')?i:-1;var p=edit>=0?products[edit]:{name:'',price:'',cost:'',stock:'',cat:'Bahan Pokok'};el('fName').value=p.name;el('fPrice').value=p.price;el('fCost').value=p.cost;el('fStock').value=p.stock;el('fCat').value=p.cat;el('fBarcode').value=p.barcode||'';el('fTimbang').checked=!!p.timbang;window._img=p.img||'';el('fImgPrev').src=window._img;el('fImgPrev').style.display=window._img?'block':'none';norm(p);el('fRentengIsi').value=p.rentengIsi||10;el('fKartonIsi').value=p.kartonIsi||10;el('fPriceRenteng').value=p.priceRenteng||'';el('fPriceKarton').value=p.priceKarton||'';el('fPromoQty').value=p.promoQty||'';el('fPromoPrice').value=p.promoPrice||'';el('formTitle').textContent=edit>=0?'Edit Produk':'Tambah Produk';el('formModal').style.display='block'}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
 if(d.tab){document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});el('p-'+d.tab).classList.add('on');document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');el('cartFab').style.display=(d.tab=='kasir')?'flex':'none';window.scrollTo(0,0);render();return}
 if(d.cat){cat=d.cat;render();return}
@@ -181,9 +188,9 @@ if(d.del!==undefined){products.splice(+d.del,1);save();render();toast('Produk di
 if(b.id=='addProd')openForm();
 if(b.id=='cancelForm'||b.id=='closeFormX')el('formModal').style.display='none';
 if(b.id=='closeReceipt')el('receiptModal').style.display='none';
-if(b.id=='saveForm'){var p={name:el('fName').value.trim(),price:num(el('fPrice').value)||0,cost:num(el('fCost').value)||0,stock:num(el('fStock').value)||0,cat:el('fCat').value.trim()||'Lainnya',rentengIsi:num(el('fRentengIsi').value)||0,kartonIsi:num(el('fKartonIsi').value)||10,priceRenteng:num(el('fPriceRenteng').value)||0,priceKarton:num(el('fPriceKarton').value)||0,barcode:el('fBarcode').value.trim(),img:window._img||'',timbang:el('fTimbang').checked};norm(p);if(!p.name){toast('Nama kosong');return}if(edit>=0)products[edit]=p;else products.push(p);save();el('formModal').style.display='none';render();toast('Produk tersimpan')}
+if(b.id=='saveForm'){var p={name:el('fName').value.trim(),price:num(el('fPrice').value)||0,cost:num(el('fCost').value)||0,stock:num(el('fStock').value)||0,cat:el('fCat').value.trim()||'Lainnya',rentengIsi:num(el('fRentengIsi').value)||0,kartonIsi:num(el('fKartonIsi').value)||10,priceRenteng:num(el('fPriceRenteng').value)||0,priceKarton:num(el('fPriceKarton').value)||0,barcode:el('fBarcode').value.trim(),img:window._img||'',timbang:el('fTimbang').checked,promoQty:num(el('fPromoQty').value)||0,promoPrice:num(el('fPromoPrice').value)||0};norm(p);if(!p.name){toast('Nama kosong');return}if(edit>=0)products[edit]=Object.assign({},products[edit],p);else products.push(p);save();el('formModal').style.display='none';render();toast('Produk tersimpan')}
 if(b.id=='payBtn'){if(!total){toast('Keranjang masih kosong');return}var method=el('methodEl').value,paid=method=='Tunai'?(num(el('cash').value)||0):total;if(paid<total){toast('Uang kurang');return}
-var items=Object.keys(cart).map(function(k){var c=cart[k];return{name:products[c.i].name+' ('+c.label+')',qty:c.qty,price:c.price,cost:products[c.i].cost*c.conv}});
+var items=Object.keys(cart).map(function(k){var c=cart[k];return{name:products[c.i].name+' ('+c.label+')',qty:c.qty,price:lineTotal(c,products[c.i])/c.qty,cost:products[c.i].cost*c.conv}});
 Object.keys(cart).forEach(function(k){products[cart[k].i].stock-=cart[k].qty*cart[k].conv});
 trxx.unshift({date:new Date().toISOString(),items:items,total:total,method:method,paid:paid,change:paid-total});save();
 el('receiptText').textContent='      57 JAYA\n   Toko Sembako\n'+new Date().toLocaleString('id-ID')+'\n--------------------------\n'+items.map(function(i){return i.name+'\n '+i.qty+' x '+rp(i.price)+' = '+rp(i.qty*i.price)}).join('\n')+'\n--------------------------\nTotal '+rp(total)+'\n'+method+' '+rp(paid)+'\nKembali '+rp(paid-total)+'\n\nTerima kasih';
@@ -274,8 +281,13 @@ el('report').innerHTML+='<div class="stat"><h3>Tutup Kasir Hari Ini</h3>'
 var oldPayClick=null;
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.id!='payBtn')return;
 if(el('methodEl').value!='Hutang/Bon'||!total)return;
-var name=prompt('Hutang atas nama siapa?');if(!name){e.stopImmediatePropagation();toast('Isi nama pelanggan dulu');return}
-window._debtName=name;setTimeout(function(){debts.unshift({name:name,amount:window._lastTotal||0,paid:0,note:'Belanja kasir',date:new Date().toISOString()});saveExtra();renderDebts()},600)},true);
+var name=(el('debtNameInput')?el('debtNameInput').value.trim():'')||prompt('Hutang atas nama siapa?');if(!name){e.stopImmediatePropagation();toast('Isi nama pelanggan dulu');return}
+window._debtName=name;var amtBon=total;var itemsBon=Object.keys(cart).map(function(k){var c=cart[k];return{name:products[c.i].name,label:c.label,qty:c.qty,price:(typeof lineTotal=='function'?lineTotal(c,products[c.i])/c.qty:c.price)}});
+debts.unshift({name:name,amount:amtBon,paid:0,note:'Belanja kasir',items:itemsBon,date:new Date().toISOString()});
+window.debts=debts;
+setTimeout(function(){if(trxx[0]&&trxx[0].method=='Hutang/Bon')trxx[0].debtName=name;
+saveExtra();renderDebts();toast('Hutang '+name+' '+rp(amtBon)+' langsung masuk daftar hutang');
+if(el('debtNameInput'))el('debtNameInput').value=''},300)},true);
 var _origRenderCart=renderCart;renderCart=function(){_origRenderCart();window._lastTotal=total};
 renderDebts();
 </script><script>
@@ -1458,7 +1470,7 @@ document.addEventListener('click',function(e){
  if(el('methodEl').value!='Hutang/Bon'||!total)return;
  snapName=window._debtName||'';
  snapItems=Object.keys(cart).map(function(k){var c=cart[k];
-  return {name:products[c.i].name,label:c.label,qty:c.qty,price:c.price}});
+  return {name:products[c.i].name,label:c.label,qty:c.qty,price:(typeof lineTotal=='function'?lineTotal(c,products[c.i])/c.qty:c.price)}});
  var itemsSnap=snapItems,nameSnap=snapName,totalSnap=window._lastTotal||total;
  setTimeout(function(){
   var d=debts.filter(function(x){return x.name==nameSnap&&x.amount==totalSnap&&!x.items})[0];
@@ -1567,6 +1579,49 @@ function cekModalNaik(){
 var menu=el('menuProduk');
 if(menu){var btn=document.createElement('button');btn.className='ghost';btn.textContent='⚠️ Modal Naik';
  btn.onclick=cekModalNaik;menu.appendChild(btn)}
+})();
+</script>
+
+<script>
+(function(){
+var btn=document.createElement('button');btn.className='ghost';btn.style.marginTop='8px';
+btn.textContent='🔎 Ambil Bon dari Riwayat yang Belum Tercatat';btn.style.display='none';
+var add=el('addDebt');if(add&&add.parentNode)add.parentNode.insertBefore(btn,add.nextSibling);
+btn.onclick=function(){
+ var bons=(trxx||[]).filter(function(t){return t.method=='Hutang/Bon'});
+ var belum=bons.filter(function(t){
+  if(t.debtName)return false;
+  return !(window.debts||[]).some(function(d){
+   return d.amount==t.total&&Math.abs(new Date(d.date)-new Date(t.date))<86400000});
+ });
+ if(!belum.length){toast('Semua bon di riwayat sudah tercatat di hutang');return}
+ var masuk=0;
+ belum.forEach(function(t){
+  var tgl=new Date(t.date).toLocaleString('id-ID');
+  var barang=t.items.map(function(i){return i.name+' x'+i.qty}).join(', ');
+  var name=prompt('Bon '+rp(t.total)+' tanggal '+tgl+'\n'+barang+'\n\nIni hutang atas nama siapa? (kosongkan kalau mau lewati)');
+  if(!name||!name.trim())return;
+  window.debts=window.debts||[];
+  window.debts.unshift({name:name.trim(),amount:t.total,paid:0,note:'Belanja kasir',
+   items:t.items.map(function(i){return{name:i.name.replace(/\s*\([^)]*\)$/,''),label:'pcs',qty:i.qty,price:i.price}}),
+   date:t.date});
+  t.debtName=name.trim();masuk++;
+ });
+ if(masuk){saveExtra();save();renderDebts();toast(masuk+' bon masuk ke daftar hutang')}
+};
+})();
+</script>
+
+<script>
+(function(){
+var sel=el('methodEl');if(!sel||el('debtNameInput'))return;
+var wrap=document.createElement('div');wrap.id='debtNameWrap';wrap.style.display='none';
+wrap.innerHTML='<label class="small"><b>📒 Hutang atas nama siapa?</b></label>'
++'<input id="debtNameInput" placeholder="Nama yang hutang, contoh: Pak Budi" autocomplete="off">'
++'<div class="small">Tap Bayar, langsung masuk daftar hutang sama total dan barangnya.</div>';
+sel.parentNode.insertBefore(wrap,sel.nextSibling);
+function cek(){wrap.style.display=sel.value=='Hutang/Bon'?'block':'none'}
+sel.addEventListener('change',cek);cek();
 })();
 </script>
 </body></html>
